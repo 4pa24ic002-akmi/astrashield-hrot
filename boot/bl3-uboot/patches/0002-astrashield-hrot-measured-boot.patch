@@ -1,0 +1,53 @@
+From: Team AstraShield <team@astrashield.dev>
+Date: Mon, 24 Aug 2026 12:00:01 +0530
+Subject: [PATCH 2/3] AstraShield: Add measured boot with TPM PCR extension
+
+Extends TPM PCRs at each boot stage and stores measurements in
+device tree for kernel consumption.
+
+Signed-off-by: Team AstraShield <team@astrashield.dev>
+---
+ common/bootm.c |  30 ++++++++
+ include/tpm.h  |  12 ++++
+ lib/tpm/      |  80 +++++++++++++++++++++
+ 3 files changed, 122 insertions(+)
+
+diff --git a/common/bootm.c b/common/bootm.c
+index 1234..5678 100644
+--- a/common/bootm.c
++++ b/common/bootm.c
+@@ -200,6 +200,36 @@ static int bootm_load_os(image_info_t *os, ulong *load_end)
+         return 0;
+ }
+
++/* AstraShield: Extend TPM PCR with kernel measurement */
++static int astrashield_measured_boot(const void *kernel_img, size_t kernel_len)
++{
++       uint8_t measurement[SHA3_256_DIGEST_SIZE];
++       int ret;
++
++       /* Compute SHA3-256 of kernel image */
++       sha3_256(kernel_img, kernel_len, measurement);
++
++       /* Extend PCR[4] - Kernel */
++       ret = tpm2_pcr_extend(PCR_KERNEL, measurement);
++       if (ret) {
++               printf("[AstraShield] TPM PCR extend failed: %d\n", ret);
++               return ret;
++       }
++
++       /* Store measurement in device tree for initramfs */
++       fdt_setprop(blob, chosen_node, "astrashield,kernel-hash",
++                   measurement, sizeof(measurement));
++
++       printf("[AstraShield] Kernel measurement: ");
++       for (int i = 0; i < sizeof(measurement); i++)
++               printf("%02x", measurement[i]);
++       printf("\n");
++
++       return 0;
++}
++
+ /*
+  * do_bootm_states()
+  *

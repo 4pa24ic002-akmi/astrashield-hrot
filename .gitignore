@@ -1,0 +1,52 @@
+# Build artifacts
+build/
+*.o
+*.a
+*.so
+*.ko
+*.elf
+*.bin
+*.img
+
+# eBPF
+*.bpf.o
+vmlinux.h
+
+# Rust
+target/
+Cargo.lock
+**/*.rs.bk
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Keys and secrets (NEVER commit these!)
+*.pem
+*.key
+*.priv
+boot/keys/generated/
+tools/key-management/output/
+
+# Test outputs
+tests/**/output/
+tests/**/logs/
+*.log
+
+# Documentation build
+docs/_build/
+docs/_static/
+
+# OS
+.DS_Store
+Thumbs.db

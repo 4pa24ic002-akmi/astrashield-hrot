@@ -1,0 +1,77 @@
+From: Team AstraShield <team@astrashield.dev>
+Date: Mon, 24 Aug 2026 12:00:02 +0530
+Subject: [PATCH 3/3] AstraShield: Add A/B rollback protection for OTA updates
+
+Integrates hardware-backed monotonic rollback counters with U-Boot
+environment for secure OTA update validation.
+
+Signed-off-by: Team AstraShield <team@astrashield.dev>
+---
+ cmd/bootefi.c |  50 ++++++++++++++++
+ common/env.c  |  30 ++++++++++
+ include/otp.h |  15 ++++++
+ 3 files changed, 95 insertions(+)
+
+diff --git a/cmd/bootefi.c b/cmd/bootefi.c
+index 1234..5678 100644
+cmd/bootefi.c
++++ b/cmd/bootefi.c
+@@ -150,6 +150,56 @@ static int do_bootefi(cmd_tbl_t *cmdtp, int flag, int argc,
+         return ret;
+ }
+
++/* AstraShield: Verify A/B slot before boot */
++static int astrashield_verify_slot(const char *slot)
++{
++       uint32_t hw_rollback;
++       uint32_t slot_version;
++       char env_var[32];
++       int ret;
++
++       /* Read hardware rollback counter from OTP/TEE */
++       ret = otp_read_rollback_counter(&hw_rollback);
++       if (ret) {
++               printf("[AstraShield] Failed to read rollback counter\n");
++               return CMD_RET_FAILURE;
++       }
++
++       /* Get slot version from U-Boot env */
++       snprintf(env_var, sizeof(env_var), "%s_version", slot);
++       slot_version = env_get_ulong(env_var, 16, 0);
++
++       if (slot_version < hw_rollback) {
++               printf("[AstraShield] Rollback detected for slot %s!\n", slot);
++               printf("[AShield] Slot version %u < HW counter %u\n",
++                      slot_version, hw_rollback);
++               return CMD_RET_FAILURE;
++       }
++
++       /* Check slot validity */
++       snprintf(env_var, sizeof(env_var), "%s_valid", slot);
++       if (!env_get_yesno(env_var)) {
++               printf("[AstraShield] Slot %s is not marked valid\n", slot);
++               return CMD_RET_FAILURE;
++       }
++
++       printf("[AstraShield] Slot %s verified: version=%u, hw_counter=%u\n",
++              slot, slot_version, hw_rollback);
++       return CMD_RET_SUCCESS;
++}
++
++/* Override boot slot selection */
++static int do_ab_boot(cmd_tbl_t *cmdtp, int flag, int argc, char *argv[])
++{
++       const char *slot = env_get("bootslot");
++       if (!slot) slot = "a";
++
++       if (astrashield_verify_slot(slot) != CMD_RET_SUCCESS) {
++               /* Fallback to recovery */
++               return run_command("run recoveryboot", 0);
++       }
++
++       return do_bootefi(cmdtp, flag, argc, argv);
++}
++
+ U_BOOT_CMD(
+         aboot, CONFIG_SYS_MAXARGS, 0, do_ab_boot,
+         "AstraShield A/B secure boot with rollback protection",

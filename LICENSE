@@ -1,0 +1,33 @@
+                    GNU GENERAL PUBLIC LICENSE
+                       Version 3, 29 June 2007
+
+ Copyright (C) 2026 Team AstraShield
+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+---
+
+AstraShield HRoT - Indigenous Hierarchical Hardware Root of Trust
+Copyright (C) 2026 Team AstraShield
+
+This project was developed for the Next-Gen Kernel Hackathon:
+Secure Design, Isolation & Optimized Performance with Secure Boot,
+Toolchains and Hardening (Linux Based), organized by CDAC.
+
+Team Members:
+- [Your Name] - Architecture & Boot Security Lead
+- [Teammate 2] - eBPF Runtime Security Engineer
+- [Teammate 3] - Post-Quantum Cryptography Specialist
+- [Teammate 4] - OTA Update Engine & DevOps
+- [Teammate 5] - Device Authentication & Testing

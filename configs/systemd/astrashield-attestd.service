@@ -1,0 +1,17 @@
+[Unit]
+Description=AstraShield Remote Attestation Daemon
+After=network.target tpm2-abrmd.service
+Wants=tpm2-abrmd.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/astrashield-attestd --daemon
+Restart=always
+RestartSec=10
+User=root
+Group=root
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
